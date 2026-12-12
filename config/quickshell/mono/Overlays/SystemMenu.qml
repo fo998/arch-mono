@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Commons
+import qs.Services
 import qs.Ui
 
 // The Arch menu (click the logo, or Super + Escape): apps, terminal, update,
@@ -33,10 +34,14 @@ PanelWindow {
     { icon: Icons.apps, label: "Apps", hint: "Super Space", run: function() { UiState.launcher = true } },
     { icon: Icons.terminal, label: "Terminal", hint: "Super Enter", run: function() { Quickshell.execDetached([Theme.terminal]) } },
     { icon: Icons.update, label: "Update system", hint: "", run: function() {
-        Quickshell.execDetached([Theme.terminal, "-T", "Update", "-e", "sh", "-c",
-          "sudo pacman -Syu; echo; read -r -p 'Done. Press Enter to close.' _"]) } },
+        // yay also updates the AUR apps (Warp, Zen, Claude...).
+        Quickshell.execDetached([Theme.terminalRun, "-T", "Update", "-e", "sh", "-c",
+          "if command -v yay >/dev/null; then yay -Syu; else sudo pacman -Syu; fi; " +
+          "echo; read -r -p 'Done. Press Enter to close.' _"]) } },
     { icon: Icons.screenshot, label: "Screenshot", hint: "Print", run: function() {
         Quickshell.execDetached(["sh", "-c", "sleep 0.3; " + Quickshell.shellPath("scripts/screenshot") + " region"]) } },
+    { icon: Icons.video, label: Recorder.active ? "Stop recording" : "Record screen", hint: "Alt Print", run: function() {
+        Quickshell.execDetached(["sh", "-c", "sleep 0.3; " + Quickshell.shellPath("scripts/screenrecord") + " region"]) } },
     { icon: Icons.sleep, label: "Suspend", hint: "", run: function() { Quickshell.execDetached(["systemctl", "suspend"]) } },
     { icon: Icons.logout, label: "Log out", hint: "", run: function() { Quickshell.execDetached(["sh", "-c", root.exitCommand]) } },
     { icon: Icons.restart, label: "Restart", hint: "", run: function() { Quickshell.execDetached(["systemctl", "reboot"]) } },

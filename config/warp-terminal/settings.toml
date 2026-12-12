@@ -1,0 +1,17 @@
+# arch-mono · Warp settings. Warp adds the rest of its settings here as you
+# change them in the app. Reference: https://docs.warp.dev/terminal/settings/
+
+[appearance.themes]
+theme = { custom = { name = "Mono", path = "~/.local/share/warp-terminal/themes/mono.yaml" } }
+
+[appearance.text]
+font_name = "JetBrainsMono Nerd Font"
+font_size = 12.0
+
+[system]
+# Native Wayland: sharper text under Hyprland. Set to true if Warp misbehaves.
+force_x11 = false
+
+[general]
+# Hyprland starts what it needs; no autostart entry.
+login_item = false

@@ -81,7 +81,7 @@ PanelWindow {
 
   function launch(e) {
     if (!e) return
-    if (e.runInTerminal) Quickshell.execDetached([Theme.terminal, "-e"].concat(e.command))
+    if (e.runInTerminal) Quickshell.execDetached([Theme.terminalRun, "-e"].concat(e.command))
     else e.execute()
     UiState.launcher = false
   }
@@ -182,7 +182,9 @@ PanelWindow {
           anchors.left: parent.left
           anchors.leftMargin: 10
           anchors.verticalCenter: parent.verticalCenter
-          source: Quickshell.iconPath(row.modelData.icon, "application-x-executable")
+          // Some apps point at an image file instead of a theme icon name.
+          source: String(row.modelData.icon).startsWith("/") ? "file://" + row.modelData.icon
+                : Quickshell.iconPath(row.modelData.icon, "application-x-executable")
           size: 22
         }
         Label {

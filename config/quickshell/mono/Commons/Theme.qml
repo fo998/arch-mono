@@ -38,7 +38,8 @@ QtObject {
   readonly property int anim: 120
 
   // ---- programs
-  readonly property string terminal: "foot"
+  readonly property string terminal: "warp-terminal"   // Super + Enter, the Arch menu
+  readonly property string terminalRun: "foot"         // runs commands (Warp can't be given one)
 
   // ---- wallpaper
   readonly property int wallpaperGap: 3          // empty columns between the fingertips

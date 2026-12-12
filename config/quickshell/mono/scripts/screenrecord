@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Screen recording on/off: the first run starts, the next run stops.
+#   screenrecord region   pick an area with the mouse (default)
+#   screenrecord screen   click the screen to record
+# Videos go to ~/Videos/Screencasts with the computer's sound. While it records,
+# the bar shows a ● button; clicking it stops the recording too.
+set -u
+
+shell="qs -c mono"
+
+if pgrep -x wf-recorder >/dev/null; then
+  pkill -INT -x wf-recorder
+  exit 0
+fi
+
+dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Screencasts"
+mkdir -p "$dir"
+file="$dir/screencast-$(date +%Y-%m-%d_%H-%M-%S).mp4"
+
+case "${1:-region}" in
+  screen) target=(-o "$(slurp -o -f '%o')") || exit 0 ;;
+  *)      target=(-g "$(slurp -d)") || exit 0 ;;
+esac
+[[ -n ${target[1]} ]] || exit 0
+
+# Record what you hear (the default output's monitor), if there is one.
+audio=()
+sink="$(pactl get-default-sink 2>/dev/null)"
+[[ -n $sink ]] && audio=(--audio="$sink.monitor")
+
+wf-recorder "${target[@]}" "${audio[@]}" -f "$file" >/dev/null 2>&1 &
+pid=$!
+sleep 0.5
+if ! kill -0 "$pid" 2>/dev/null; then
+  notify-send -u critical "Screen recording" "Couldn't start wf-recorder."
+  exit 1
+fi
+
+$shell ipc call recorder started >/dev/null 2>&1
+wait "$pid"
+$shell ipc call recorder stopped >/dev/null 2>&1
+
+if [[ -s $file ]]; then
+  notify-send "Recording saved" "${file/#$HOME/\~}"
+else
+  rm -f "$file"
+fi

@@ -68,6 +68,8 @@ QtObject {
   readonly property string terminal: g(0xF018D)
   readonly property string update: g(0xF01DA)
   readonly property string screenshot: g(0xF0100)
+  readonly property string video: g(0xF0567)
+  readonly property string record: g(0xF044A)
   readonly property string sleep: g(0xF04B2)
   readonly property string logout: g(0xF0343)
   readonly property string restart: g(0xF0709)

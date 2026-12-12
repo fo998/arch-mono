@@ -17,6 +17,12 @@ QtObject {
     var h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60)
     return h > 0 ? h + "h " + m + "m" : m + "m"
   }
+  function clock(seconds) {         // 75 -> "1:15", 3725 -> "1:02:05"
+    seconds = Math.max(0, Math.floor(Number(seconds) || 0))
+    var h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60
+    var ss = (s < 10 ? "0" : "") + s
+    return h > 0 ? h + ":" + (m < 10 ? "0" : "") + m + ":" + ss : m + ":" + ss
+  }
   function linkSpeed(mbit) {
     mbit = Number(mbit) || 0
     if (mbit <= 0) return ""

@@ -3,7 +3,7 @@
 -- Docs: https://wiki.hypr.land/configuring/
 -- Hyprland reloads this file automatically when you save it.
 
-local terminal = "foot"
+local terminal = "warp-terminal"             -- install.sh falls back to "foot" if Warp is missing
 local shell    = "qs -c mono"                 -- the bar, launcher, notifications and OSD
 local scripts  = os.getenv("HOME") .. "/.config/quickshell/mono/scripts"
 local mod      = "SUPER"
@@ -12,6 +12,11 @@ local mod      = "SUPER"
 -- install.sh asks for these; for a plain US keyboard set kb_variant = "".
 local kb_layout  = "us"
 local kb_variant = "intl"
+
+-- NVIDIA graphics, set by install.sh: "display" (NVIDIA drives the screen),
+-- "hybrid" (laptop with NVIDIA plus Intel/AMD graphics), "" (no NVIDIA).
+-- "-legacy" is added for cards older than the RTX 20 / GTX 16 series.
+local nvidia = ""
 
 
 ------------------
@@ -54,6 +59,18 @@ hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
+
+if nvidia ~= "" then
+  -- GTK4 apps (Nautilus) can open blank with GTK's Vulkan renderer on NVIDIA.
+  hl.env("GSK_RENDERER", "gl")
+  -- Hardware video decoding in browsers.
+  hl.env("NVD_BACKEND", nvidia:find("legacy") and "egl" or "direct")
+  -- Only when NVIDIA drives the screen; on hybrid laptops these break video in Chromium.
+  if nvidia:find("^display") then
+    if not nvidia:find("legacy") then hl.env("LIBVA_DRIVER_NAME", "nvidia") end
+    hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+  end
+end
 
 
 -----------------------
@@ -208,6 +225,10 @@ hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Screenshots (saved to ~/Pictures/Screenshots and copied).
 hl.bind("PRINT",         hl.dsp.exec_cmd(scripts .. "/screenshot region"))
 hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd(scripts .. "/screenshot screen"))
+
+-- Screen recording on/off (saved to ~/Videos/Screencasts, with the computer's sound).
+hl.bind("ALT + PRINT",         hl.dsp.exec_cmd(scripts .. "/screenrecord region"))
+hl.bind("ALT + SHIFT + PRINT", hl.dsp.exec_cmd(scripts .. "/screenrecord screen"))
 
 -- Volume, brightness and media keys. The shell shows the on-screen indicator.
 local osd_brightness = " && " .. shell .. " ipc call osd brightness"

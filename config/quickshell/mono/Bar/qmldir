@@ -11,5 +11,6 @@ Clock 1.0 Clock.qml
 NetworkButton 1.0 NetworkButton.qml
 NetworkPanel 1.0 NetworkPanel.qml
 PowerPanel 1.0 PowerPanel.qml
+RecordButton 1.0 RecordButton.qml
 Tray 1.0 Tray.qml
 Workspaces 1.0 Workspaces.qml

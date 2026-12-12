@@ -37,6 +37,7 @@ PanelWindow {
     anchors.verticalCenter: parent.verticalCenter
     spacing: 0
 
+    RecordButton { bar: barWindow }
     Tray { bar: barWindow }
     BluetoothButton { bar: barWindow }
     NetworkButton { bar: barWindow }

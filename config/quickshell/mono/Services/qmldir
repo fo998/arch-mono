@@ -1,0 +1,2 @@
+module qs.Services
+singleton Net 1.0 Net.qml

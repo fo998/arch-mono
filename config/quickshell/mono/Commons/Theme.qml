@@ -39,4 +39,9 @@ QtObject {
 
   // ---- programs
   readonly property string terminal: "foot"
+
+  // ---- wallpaper
+  readonly property int wallpaperGap: 3          // empty columns between the fingertips
+  readonly property bool wallpaperIntro: true    // hands fly in at login
+  readonly property bool wallpaperLoop: true     // swell running through the hands
 }

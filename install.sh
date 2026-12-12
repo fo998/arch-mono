@@ -18,6 +18,7 @@ ask()  { local a=""; read -r -p "    $1 [y/N] " a || true; [[ $a == [yYsS]* ]]; 
 [[ -f /etc/arch-release ]] || { echo "This installer is for Arch Linux."; exit 1; }
 [[ $EUID -ne 0 ]] || { echo "Run it as your normal user; it uses sudo when it needs to."; exit 1; }
 command -v sudo >/dev/null || { echo "sudo is required."; exit 1; }
+[[ -z ${WALLPAPER_GAP-} || $WALLPAPER_GAP =~ ^[0-9]+$ ]] || { echo "WALLPAPER_GAP must be a number."; exit 1; }
 
 # ------------------------------------------------------------------ packages
 say "Installing packages"
@@ -56,10 +57,14 @@ cp -f  "$here/config/hypr/hyprland.lua" "$config/hypr/hyprland.lua"
 rm -rf "$config/quickshell/mono"
 cp -a  "$here/config/quickshell/mono" "$config/quickshell/mono"
 chmod +x "$config/quickshell/mono/scripts/"*
-# The wallpaper is generated from the dot-art text (WALLPAPER_GAP = space between the fingertips).
+# The wallpaper is drawn live by the shell from this dot-art text.
 mkdir -p "$config/quickshell/mono/assets"
-awk -v gap="${WALLPAPER_GAP:-3}" -f "$here/wallpaper/render.awk" "$here/wallpaper/creation-of-adam.txt" \
-  > "$config/quickshell/mono/assets/wallpaper.svg"
+cp -f  "$here/wallpaper/creation-of-adam.txt" "$config/quickshell/mono/assets/creation-of-adam.txt"
+# Space between the fingertips on the wallpaper, in dot columns (default 3).
+if [[ -n ${WALLPAPER_GAP-} ]]; then
+  sed -i "s/wallpaperGap: [0-9]*/wallpaperGap: $WALLPAPER_GAP/" "$config/quickshell/mono/Commons/Theme.qml"
+  note "wallpaper gap: $WALLPAPER_GAP"
+fi
 cp -f  "$here/config/foot/foot.ini" "$config/foot/foot.ini"
 cp -f  "$here/config/gtk-3.0/settings.ini" "$config/gtk-3.0/settings.ini"
 cp -f  "$here/config/gtk-4.0/settings.ini" "$config/gtk-4.0/settings.ini"
@@ -72,7 +77,7 @@ say "Keyboard layout"
 layout="${KB_LAYOUT-}"
 variant="${KB_VARIANT-intl}"
 if [[ -z ${KB_LAYOUT+x} ]]; then
-  read -r -p "    Layout [us] (us, latam, es…): " answer || answer=""
+  read -r -p "    Layout [us] (us, latam, es...): " answer || answer=""
   layout="${answer:-us}"
   if [[ $layout == us ]]; then
     read -r -p "    Variant [intl] (intl = dead keys for accents, \"none\" = plain US): " answer || answer=""

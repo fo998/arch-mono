@@ -1,2 +1,3 @@
 module qs.Services
 singleton Net 1.0 Net.qml
+singleton Intro 1.0 Intro.qml

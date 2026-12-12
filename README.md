@@ -14,7 +14,9 @@ todo depende solo de paquetes oficiales de Arch.
   - **Audio**: volumen de salida/entrada, elegir dispositivo, volumen por app.
 - **Lanzador de apps** (Super + Espacio) y **menú de Arch** (clic en el logo o Super + Esc).
 - **Notificaciones** y **OSD** de volumen, micrófono y brillo.
-- **Wallpaper**: *La creación de Adán* en puntos, con las manos casi tocándose como en el fresco.
+- **Wallpaper animado**: *La creación de Adán* en puntos, con las manos casi tocándose como en el
+  fresco. Al iniciar sesión cada mano llega desde su lado de la pantalla y se arma punto a punto;
+  después un pulso suave recorre los brazos de izquierda a derecha, pasando por los dedos.
 - Hyprland con config en Lua (0.55+), terminal foot y GTK en oscuro.
 
 ## Hecho con IA
@@ -71,10 +73,15 @@ cambia el volumen y sobre los workspaces cambia de workspace.
 ## Personalizar
 
 - **Colores, fuentes y tamaños**: `~/.config/quickshell/mono/Commons/Theme.qml`.
-- **Wallpaper**: `install.sh` lo genera como SVG (nítido en cualquier resolución) a partir del
-  dibujo en texto `wallpaper/creation-of-adam.txt`. Para cambiar la separación entre las manos,
-  reinstala con `WALLPAPER_GAP=6 bash install.sh` (columnas vacías entre los dedos; por defecto 3)
-  o reemplaza `~/.config/quickshell/mono/assets/wallpaper.svg` por cualquier imagen.
+- **Wallpaper**: lo dibuja Quickshell en vivo a partir del dibujo en texto
+  `wallpaper/creation-of-adam.txt` (`O` = punto grande, `.` = punto pequeño), así que se ve
+  nítido en cualquier resolución. En `Theme.qml` puedes cambiar:
+  - `wallpaperGap`: columnas vacías entre los dedos (por defecto 3). También al instalar:
+    `WALLPAPER_GAP=6 bash install.sh`.
+  - `wallpaperIntro`: la entrada de las manos al iniciar sesión (solo una vez por sesión;
+    reiniciar la barra no la repite).
+  - `wallpaperLoop`: el pulso que recorre las manos. Ponlo en `false` si prefieres un fondo
+    quieto (gasta un poco menos de batería).
 - **Hyprland** (atajos, gaps, monitores, teclado): `~/.config/hypr/hyprland.lua`.
   Hyprland recarga el archivo solo al guardar.
 - **Barra**: los widgets están en `~/.config/quickshell/mono/Bar/`. Quickshell recarga al guardar.
@@ -84,4 +91,6 @@ cambia el volumen y sobre los workspaces cambia de workspace.
 - Los menús de red usan NetworkManager (`nmcli`); si usas otro gestor de red, el menú no tendrá datos.
 - La bandeja del sistema se despliega al pasar el ratón por la flecha `‹`.
 - No incluye pantalla de bloqueo (Hyprland trae `hyprlock` si la quieres añadir).
-- Partes del diseño se basan en Omarchy (licencia MIT, © David Heinemeier Hansson).
+- Partes del diseño se basan en Omarchy (licencia MIT, © David Heinemeier Hansson). La animación
+  del wallpaper está inspirada en la de su tema *vantablack*, pero es una recreación propia en QML
+  (no usa sus videos).

@@ -1,0 +1,5 @@
+# Web apps: a site in its own window, with its own entry in the app launcher.
+# They open with Chromium in app mode. Format, one per line:
+#   Name | address | icon (a PNG address, or leave it empty)
+
+WhatsApp | https://web.whatsapp.com | https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/whatsapp.png

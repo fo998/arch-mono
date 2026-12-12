@@ -1,0 +1,8 @@
+# Apps from the AUR (built or repackaged by the community), installed with yay.
+# install.sh installs yay itself the first time. Same format as apps.txt.
+
+warp-terminal-bin        # Warp, the terminal (Super + Enter)
+zen-browser-bin          # Zen Browser, set as the default browser
+claude-desktop           # Claude desktop app (Anthropic's official Linux build, repackaged)
+onlyoffice-bin           # ONLYOFFICE: documents, spreadsheets and presentations
+konvert                  # right-click file converter (images, video, audio, PDF)

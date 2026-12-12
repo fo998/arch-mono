@@ -30,8 +30,16 @@ playerctl
 libnotify
 grim
 slurp
+wf-recorder
 wl-clipboard
 xdg-user-dirs
+xdg-utils
+gnome-keyring
+libayatana-appindicator
+
+# Building AUR packages (yay)
+base-devel
+git
 
 # Terminal, fonts and the dark GTK theme
 foot

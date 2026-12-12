@@ -1,8 +1,9 @@
 # arch-mono
 
 Escritorio Hyprland monocromo para un Arch Linux limpio. Conserva lo que me gustaba de
-Omarchy (la barra de arriba con sus menús) pero sin Omarchy: el logo es el de Arch y
-todo depende solo de paquetes oficiales de Arch.
+Omarchy (la barra de arriba con sus menús) pero sin Omarchy: el logo es el de Arch, el
+escritorio usa solo paquetes oficiales de Arch y mis apps se instalan desde listas que
+puedo editar.
 
 - **Barra** (Quickshell): logo de Arch · workspaces 1–5 · reloj con calendario · bandeja ·
   Bluetooth · red · audio · batería.
@@ -14,10 +15,15 @@ todo depende solo de paquetes oficiales de Arch.
   - **Audio**: volumen de salida/entrada, elegir dispositivo, volumen por app.
 - **Lanzador de apps** (Super + Espacio) y **menú de Arch** (clic en el logo o Super + Esc).
 - **Notificaciones** y **OSD** de volumen, micrófono y brillo.
+- **Grabación de pantalla** integrada (Alt + Impr Pant): mientras graba, la barra muestra ● y
+  el tiempo; un clic ahí la detiene.
+- **Mis apps** instaladas por el script: Warp (terminal, en monocromo), Zen Browser, Nautilus,
+  Steam, Discord, Obsidian, Bitwarden, ONLYOFFICE, Claude, Konvert, Vim y WhatsApp como web app.
+- **Drivers de gráficos** según el equipo: Intel, AMD o NVIDIA (también laptops híbridas).
 - **Wallpaper animado**: *La creación de Adán* en puntos, con las manos casi tocándose como en el
   fresco. Al iniciar sesión cada mano llega desde su lado de la pantalla y se arma punto a punto;
   después un pulso suave recorre los brazos de izquierda a derecha, pasando por los dedos.
-- Hyprland con config en Lua (0.55+), terminal foot y GTK en oscuro.
+- Hyprland con config en Lua (0.55+) y GTK en oscuro.
 
 ## Hecho con IA
 
@@ -40,15 +46,44 @@ bash install.sh
 
 El instalador:
 
-1. instala los paquetes de `packages.txt` (todos de los repos oficiales, sin AUR);
-2. activa NetworkManager, Bluetooth y power-profiles-daemon (si `iwd`, `systemd-networkd`
-   o `dhcpcd` también están activos, te pregunta si desactivarlos);
-3. guarda una copia de la config que reemplaza en `~/.config/arch-mono-backup-<fecha>`;
-4. copia `hypr`, `quickshell/mono`, `foot` y GTK a `~/.config`;
-5. configura el teclado en Hyprland: por defecto **US International con teclas muertas** (`us` + `intl`: `'` + `e` = é, `~` + `n` = ñ); puedes elegir otro al instalar o con `KB_LAYOUT=latam KB_VARIANT= bash install.sh`;
-6. opcionalmente arranca Hyprland solo al entrar en la TTY1.
+1. activa el repositorio *multilib* (lo necesita Steam);
+2. detecta la tarjeta gráfica e instala sus drivers: Intel, AMD, NVIDIA (RTX 20 / GTX 16 en
+   adelante con `nvidia-open-dkms`; GTX 900/10 con el driver 580xx del AUR) o los de máquina
+   virtual. En laptops con NVIDIA + Intel/AMD añade `prime-run` para abrir apps en la NVIDIA;
+3. instala el escritorio (`packages.txt`, todo de los repos oficiales);
+4. instala las apps de `apps.txt` (repos oficiales) y de `apps-aur.txt` (AUR, con `yay`, que
+   instala solo la primera vez). Si una app falla, sigue con las demás y te dice cuál faltó;
+5. activa NetworkManager, Bluetooth y power-profiles-daemon (si `iwd`, `systemd-networkd`
+   o `dhcpcd` también están activos, te pregunta si desactivarlos), y hace que el llavero se
+   desbloquee al iniciar sesión, para que las apps recuerden tus cuentas;
+6. guarda una copia de la config que reemplaza en `~/.config/arch-mono-backup-<fecha>`;
+7. copia `hypr`, `quickshell/mono`, `foot`, GTK y Warp (con su tema monocromo) a `~/.config`;
+8. deja Zen como navegador y Nautilus como gestor de archivos por defecto, y crea las web apps
+   de `webapps.txt`;
+9. configura el teclado en Hyprland: por defecto **US International con teclas muertas** (`us` + `intl`: `'` + `e` = é, `~` + `n` = ñ); puedes elegir otro al instalar o con `KB_LAYOUT=latam KB_VARIANT= bash install.sh`;
+10. opcionalmente arranca Hyprland solo al entrar en la TTY1.
 
-Después, cierra sesión y entra en la TTY1, o ejecuta `start-hyprland`.
+Después, cierra sesión y entra en la TTY1, o ejecuta `start-hyprland` (si se instaló el driver
+de NVIDIA, reinicia primero). Las apps de AUR se compilan o descargan en tu equipo, así que la
+primera instalación tarda unos minutos más.
+
+## Apps
+
+Las apps salen de tres listas de texto, una por línea. Para quitar una, borra su línea; para
+añadir otra, escribe su nombre de paquete y vuelve a ejecutar `bash install.sh`:
+
+- **`apps.txt`**: repos oficiales de Arch (busca nombres en [archlinux.org/packages](https://archlinux.org/packages)).
+- **`apps-aur.txt`**: AUR (busca en [aur.archlinux.org](https://aur.archlinux.org)). Son paquetes
+  de la comunidad: revisa que sean de confianza antes de añadirlos.
+- **`webapps.txt`**: sitios que se abren en su propia ventana, con su entrada en el lanzador.
+  Formato: `Nombre | dirección | icono PNG (opcional)`. Se abren con Chromium en modo app.
+
+La terminal es **Warp** (Super + Enter). La primera vez te ofrece crear una cuenta; puedes
+omitirlo. Para comandos que se abren en una terminal (por ejemplo *Update system* del menú
+de Arch o apps de terminal desde el lanzador) se usa **foot**, porque Warp no acepta un comando
+al abrirse. Si quitas Warp de `apps-aur.txt`, el instalador deja foot como terminal principal.
+
+*Update system* en el menú de Arch usa `yay -Syu`, así que actualiza también las apps del AUR.
 
 ## Atajos
 
@@ -56,7 +91,7 @@ Después, cierra sesión y entra en la TTY1, o ejecuta `start-hyprland`.
 |---|---|
 | Super + Espacio | Lanzador de apps |
 | Super + Esc / Super + Alt + Espacio | Menú de Arch (apps, terminal, actualizar, captura, suspender, salir, reiniciar, apagar) |
-| Super + Enter | Terminal (foot) |
+| Super + Enter | Terminal (Warp) |
 | Super + W | Cerrar ventana |
 | Super + F / T / J | Pantalla completa / flotante / cambiar división |
 | Super + flechas · + Shift | Mover foco · intercambiar ventanas |
@@ -64,6 +99,7 @@ Después, cierra sesión y entra en la TTY1, o ejecuta `start-hyprland`.
 | Super + Tab · Shift + Tab | Workspace siguiente / anterior |
 | Super + S · + Shift | Scratchpad |
 | Impr Pant · Shift + Impr Pant | Captura de región / pantalla (se guarda en ~/Pictures/Screenshots y se copia) |
+| Alt + Impr Pant · + Shift | Grabar región / pantalla con el sonido del equipo; otra vez para detener (se guarda en ~/Videos/Screencasts) |
 | Super + Shift + B | Reiniciar la barra |
 
 En la barra: **clic derecho** en el logo abre la terminal, en el audio silencia, en el Bluetooth
@@ -82,6 +118,8 @@ cambia el volumen y sobre los workspaces cambia de workspace.
     reiniciar la barra no la repite).
   - `wallpaperLoop`: el pulso que recorre las manos. Ponlo en `false` si prefieres un fondo
     quieto (gasta un poco menos de batería).
+- **Warp**: tema en `~/.local/share/warp-terminal/themes/mono.yaml` y ajustes en
+  `~/.config/warp-terminal/settings.toml` (fuente, tamaño, Wayland).
 - **Hyprland** (atajos, gaps, monitores, teclado): `~/.config/hypr/hyprland.lua`.
   Hyprland recarga el archivo solo al guardar.
 - **Barra**: los widgets están en `~/.config/quickshell/mono/Bar/`. Quickshell recarga al guardar.
@@ -91,6 +129,10 @@ cambia el volumen y sobre los workspaces cambia de workspace.
 - Los menús de red usan NetworkManager (`nmcli`); si usas otro gestor de red, el menú no tendrá datos.
 - La bandeja del sistema se despliega al pasar el ratón por la flecha `‹`.
 - No incluye pantalla de bloqueo (Hyprland trae `hyprlock` si la quieres añadir).
+- En una máquina virtual de QEMU con Omarchy como anfitrión, el firewall `ufw` de Omarchy deja
+  a la VM sin red. Se arregla en el anfitrión con `sudo ufw allow in on virbr0`,
+  `sudo ufw route allow in on virbr0` y `sudo ufw route allow out on virbr0`.
+- La detección de NVIDIA sigue la lógica de Omarchy (por el ID del dispositivo PCI).
 - Partes del diseño se basan en Omarchy (licencia MIT, © David Heinemeier Hansson). La animación
   del wallpaper está inspirada en la de su tema *vantablack*, pero es una recreación propia en QML
   (no usa sus videos).

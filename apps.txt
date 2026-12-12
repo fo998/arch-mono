@@ -1,0 +1,18 @@
+# Apps from the official Arch repos, installed by install.sh after the desktop.
+# One package per line. Delete a line to skip that app; add a package name to get
+# one more (look names up at https://archlinux.org/packages). Apps from the AUR go
+# in apps-aur.txt, web apps in webapps.txt.
+
+nautilus                 # file manager
+gvfs                     # trash, USB drives and phones in Nautilus
+python-nautilus          # Konvert's right-click menu in Nautilus
+steam                    # games (32-bit graphics drivers come with the GPU step)
+discord
+obsidian                 # notes
+bitwarden                # passwords
+vim
+chromium                 # only used to open the web apps in webapps.txt
+
+# Konvert helpers: PDF pages and compression
+poppler
+ghostscript

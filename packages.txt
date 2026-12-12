@@ -1,0 +1,42 @@
+# Compositor and the desktop shell (bar, launcher, notifications, OSD)
+hyprland
+quickshell
+qt6-wayland
+qt6-svg
+qt6-imageformats
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+polkit
+hyprpolkitagent
+
+# Sound
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+
+# Network, Bluetooth, battery and power profiles (the bar's menus use these)
+networkmanager
+bluez
+bluez-utils
+upower
+power-profiles-daemon
+iputils
+iproute2
+
+# Desktop tools
+brightnessctl
+playerctl
+libnotify
+grim
+slurp
+wl-clipboard
+xdg-user-dirs
+
+# Terminal, fonts and the dark GTK theme
+foot
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-emoji
+gnome-themes-extra
+adwaita-icon-theme

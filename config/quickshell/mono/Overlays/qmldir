@@ -1,0 +1,6 @@
+module qs.Overlays
+Launcher 1.0 Launcher.qml
+Notifications 1.0 Notifications.qml
+Osd 1.0 Osd.qml
+SystemMenu 1.0 SystemMenu.qml
+Wallpaper 1.0 Wallpaper.qml

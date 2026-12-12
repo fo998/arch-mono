@@ -1,0 +1,12 @@
+#!/bin/sh
+# screenshot [region|screen] — saves to ~/Pictures/Screenshots and copies to the clipboard.
+set -eu
+dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+mkdir -p "$dir"
+file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+case "${1:-region}" in
+  screen) grim "$file" ;;
+  *) geom="$(slurp -d)" || exit 0; grim -g "$geom" "$file" ;;
+esac
+wl-copy < "$file"
+notify-send -a Screenshot -i "$file" "Screenshot saved" "$(basename "$file") · copied to clipboard"

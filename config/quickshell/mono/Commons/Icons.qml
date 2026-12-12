@@ -45,6 +45,10 @@ QtObject {
   readonly property string micOff: g(0xF036D)
   readonly property string speaker: g(0xF04C3)
   readonly property string monitor: g(0xF0379)
+  readonly property string monitors: g(0xF037A)
+  readonly property string mirror: g(0xF1483)
+  readonly property string laptop: g(0xF0322)
+  readonly property string check: g(0xF012C)
   readonly property string headphones: g(0xF02CB)
   readonly property string brightness: g(0xF00E0)
 

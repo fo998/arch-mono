@@ -1,4 +1,5 @@
 module qs.Overlays
+DisplayMenu 1.0 DisplayMenu.qml
 DotHands 1.0 DotHands.qml
 Launcher 1.0 Launcher.qml
 Notifications 1.0 Notifications.qml

@@ -24,6 +24,7 @@ ShellRoot {
 
   Launcher {}
   SystemMenu {}
+  DisplayMenu {}
   Notifications {}
   Osd {}
 
@@ -37,5 +38,10 @@ ShellRoot {
   IpcHandler {
     target: "menu"
     function toggle(): void { UiState.menu = !UiState.menu }
+  }
+
+  IpcHandler {
+    target: "displays"
+    function toggle(): void { UiState.displays = !UiState.displays }
   }
 }

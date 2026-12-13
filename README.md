@@ -65,8 +65,9 @@ El instalador:
 4. instala las apps de `apps.txt` (repos oficiales) y de `apps-aur.txt` (AUR, con `yay`, que
    instala solo la primera vez). Si una app falla, sigue con las demás y te dice cuál faltó;
 5. activa NetworkManager, Bluetooth y power-profiles-daemon (si `iwd`, `systemd-networkd`
-   o `dhcpcd` también están activos, te pregunta si desactivarlos), y hace que el llavero se
-   desbloquee al iniciar sesión, para que las apps recuerden tus cuentas;
+   o `dhcpcd` también están activos, te pregunta si desactivarlos), enciende el firewall
+   (`ufw`: bloquea lo que entra y deja salir todo) y hace que el llavero se desbloquee al
+   iniciar sesión, para que las apps recuerden tus cuentas;
 6. guarda una copia de la config que reemplaza en `~/.config/arch-mono-backup-<fecha>`;
 7. copia `hypr` (Hyprland, hyprlock e hypridle), `quickshell/mono`, `foot`, GTK y Warp (con su
    tema monocromo) a `~/.config`;
@@ -162,6 +163,10 @@ la derecha eligen qué pantalla ajustar.
 
 - Los menús de red usan NetworkManager (`nmcli`); si usas otro gestor de red, el menú no tendrá datos.
 - La bandeja del sistema se despliega al pasar el ratón por la flecha `‹`.
+- **Firewall** (`ufw`): bloquea las conexiones que llegan de afuera y deja salir todo. Ya deja
+  pasar la red de las máquinas virtuales (`virbr0`). Si una app necesita recibir conexiones
+  (por ejemplo Steam Remote Play o LocalSend), ábrele su puerto con `sudo ufw allow <puerto>`;
+  `sudo ufw status` muestra las reglas.
 - En una máquina virtual de QEMU con Omarchy como anfitrión, el firewall `ufw` de Omarchy deja
   a la VM sin red. Se arregla en el anfitrión con `sudo ufw allow in on virbr0`,
   `sudo ufw route allow in on virbr0` y `sudo ufw route allow out on virbr0`.

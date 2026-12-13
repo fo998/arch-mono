@@ -93,8 +93,8 @@ PanelWindow {
     id: box
     anchors.horizontalCenter: parent.horizontalCenter
     y: Math.round(parent.height * 0.18)
-    width: 560
-    height: 470
+    width: Math.round(560 * Theme.textScale)
+    height: Math.round(470 * Theme.textScale)
     color: Theme.bg
     border.width: Theme.border
     border.color: Theme.muted
@@ -106,7 +106,7 @@ PanelWindow {
       x: Theme.padding
       y: Theme.padding
       width: parent.width - Theme.padding * 2
-      height: 28
+      height: Math.round(28 * Theme.textScale)
 
       Glyph {
         id: searchIcon
@@ -172,7 +172,7 @@ PanelWindow {
         required property var modelData
         required property int index
         width: list.width
-        height: 38
+        height: Math.round(38 * Theme.textScale)
         color: index === root.current ? Theme.selected : (hover.hovered ? Theme.hover : "transparent")
 
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }

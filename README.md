@@ -172,6 +172,10 @@ la derecha eligen qué pantalla ajustar.
   instalador lo copia a `/etc`). Si la página de inicio de sesión del WiFi de un hotel o aeropuerto
   no carga, borra `/etc/NetworkManager/conf.d/arch-mono-dns.conf`, ejecuta
   `sudo systemctl reload NetworkManager` y vuelve a ponerlo después con `bash install.sh`.
+- **Juegos**: en laptops con NVIDIA + Intel/AMD, pon `prime-run %command%` en las opciones de
+  lanzamiento de cada juego de Steam para que use la NVIDIA (`nvidia-smi` muestra si el juego
+  está en ella). Los juegos ven la resolución real de cada pantalla aunque esté escalada; a
+  cambio, Steam y otras apps X11 no se agrandan en una pantalla con escala mayor que 1.
 - **Firewall** (`ufw`): bloquea las conexiones que llegan de afuera y deja salir todo. Ya deja
   pasar la red de las máquinas virtuales (`virbr0`). Si una app necesita recibir conexiones
   (por ejemplo Steam Remote Play o LocalSend), ábrele su puerto con `sudo ufw allow <puerto>`;

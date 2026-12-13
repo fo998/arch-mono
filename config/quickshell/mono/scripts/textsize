@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# One knob for text size, from the display panel:  textsize PX   (10..16, 12 is the default)
+#   - the shell (bar, menus, popups) reads ~/.local/state/arch-mono/text-size live
+#   - GTK apps: org.gnome.desktop.interface text-scaling-factor (12px = 1.0)
+#   - terminals: foot (12px = 9pt) and Warp (12px = 12)
+# Same idea as Omarchy's omarchy-display-text-size (MIT).
+set -u
+
+size="${1:-}"
+[[ $size =~ ^[0-9]+$ ]] || exit 1
+((size < 10)) && size=10
+((size > 16)) && size=16
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/arch-mono"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+mkdir -p "$state"
+echo "$size" >"$state/text-size"
+
+# GTK: quantize so the 11pt interface font lands on a whole point size.
+if command -v gsettings >/dev/null; then
+  factor="$(awk -v s="$size" 'BEGIN { pt = int(11 * s / 12 + 0.5); printf "%.4f", pt / 11 }')"
+  gsettings set org.gnome.desktop.interface text-scaling-factor "$factor" 2>/dev/null || true
+fi
+
+# foot: new windows pick it up.
+foot_pt=$(((size * 9 + 6) / 12))
+if [[ -f $config/foot/foot.ini ]]; then
+  sed -i -E "s/^(font=[^:]*:size=)[0-9.]+/\1$foot_pt/" "$config/foot/foot.ini"
+fi
+
+# Warp reloads its settings file on its own.
+if [[ -f $config/warp-terminal/settings.toml ]]; then
+  sed -i -E "s/^(font_size[[:space:]]*=[[:space:]]*)[0-9.]+/\1$size.0/" "$config/warp-terminal/settings.toml"
+fi

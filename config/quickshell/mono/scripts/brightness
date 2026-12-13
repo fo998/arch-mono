@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Screen brightness for the display panel.
+#   brightness get SCREEN        -> prints 0..100, or nothing if it can't be read
+#   brightness set SCREEN PCT    -> sets it (1..100)
+# The laptop screen (eDP / LVDS / DSI) uses its backlight through brightnessctl.
+# External monitors use DDC/CI through ddcutil; some monitors don't support it,
+# or have it turned off in their own menu.
+# Bus lookup adapted from Omarchy's omarchy-brightness-display-ddc (MIT).
+set -u
+
+action="${1:-}"
+screen="${2:-}"
+value="${3:-}"
+
+[[ $screen =~ ^[A-Za-z0-9._-]+$ ]] || exit 1
+
+laptop() {
+  case "$screen" in eDP-* | LVDS-* | DSI-*) return 0 ;; *) return 1 ;; esac
+}
+
+if laptop; then
+  command -v brightnessctl >/dev/null || exit 1
+  case "$action" in
+    get) brightnessctl -m -c backlight 2>/dev/null | head -n1 | awk -F, '{ gsub("%", "", $4); print $4 }' ;;
+    set)
+      [[ $value =~ ^[0-9]+$ ]] || exit 1
+      ((value < 1)) && value=1
+      ((value > 100)) && value=100
+      brightnessctl -q -c backlight set "$value%"
+      ;;
+    *) exit 1 ;;
+  esac
+  exit
+fi
+
+command -v ddcutil >/dev/null || exit 1
+
+cache_dir="${XDG_RUNTIME_DIR:-/tmp}/arch-mono-ddc"
+cache_file="$cache_dir/$screen"
+
+detect_bus() {
+  ddcutil --skip-ddc-checks detect --brief 2>/dev/null | awk -v want="$screen" '
+    /I2C bus:/ { bus = $NF; sub(/^.*\/i2c-/, "", bus) }
+    /DRM connector:/ {
+      c = $NF; sub(/^card[0-9]+-/, "", c)
+      if (c == want && bus != "") { print bus; exit }
+      bus = ""
+    }'
+}
+
+bus=""
+max=""
+if [[ -r $cache_file ]]; then
+  read -r bus max <"$cache_file" || true
+fi
+if [[ $bus == none ]]; then
+  # Recently found unsupported: don't stall on ddcutil again for a minute.
+  if (($(date +%s) - ${max:-0} < 60)); then exit 1; fi
+  bus=""
+  max=""
+fi
+if ! [[ $bus =~ ^[0-9]+$ ]]; then
+  bus="$(detect_bus)"
+  max=""
+  mkdir -p "$cache_dir"
+  if ! [[ $bus =~ ^[0-9]+$ ]]; then
+    echo "none $(date +%s)" >"$cache_file"
+    exit 1
+  fi
+fi
+
+read_vcp() {
+  ddcutil --bus "$bus" --skip-ddc-checks getvcp 10 --brief 2>/dev/null | awk '
+    $1 == "VCP" && toupper($2) == "10" && $3 == "C" && $5 > 0 { print $4, $5; found = 1; exit }
+    END { exit !found }'
+}
+
+case "$action" in
+  get)
+    if ! read -r cur max < <(read_vcp); then
+      echo "none $(date +%s)" >"$cache_file"
+      exit 1
+    fi
+    echo "$bus $max" >"$cache_file"
+    echo $((cur * 100 / max))
+    ;;
+  set)
+    [[ $value =~ ^[0-9]+$ ]] || exit 1
+    ((value < 1)) && value=1
+    ((value > 100)) && value=100
+    if ! [[ $max =~ ^[0-9]+$ ]] || ((max == 0)); then
+      read -r _ max < <(read_vcp) || exit 1
+      echo "$bus $max" >"$cache_file"
+    fi
+    ddcutil --bus "$bus" --skip-ddc-checks --noverify setvcp 10 $((value * max / 100)) >/dev/null 2>&1
+    ;;
+  *) exit 1 ;;
+esac

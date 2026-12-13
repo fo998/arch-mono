@@ -160,6 +160,12 @@ for svc in iwd.service systemd-networkd.service dhcpcd.service; do
   fi
 done
 
+# DNS for every network: Cloudflare (1.1.1.1), with Google (8.8.8.8) as backup.
+# Change them in etc/NetworkManager/conf.d/arch-mono-dns.conf.
+sudo install -Dm644 "$here/etc/NetworkManager/conf.d/arch-mono-dns.conf" /etc/NetworkManager/conf.d/arch-mono-dns.conf
+sudo systemctl reload NetworkManager.service || true
+note "DNS: 1.1.1.1 (Cloudflare), backup 8.8.8.8 (Google)"
+
 # Firewall: block connections from outside, let everything out. The virbr0
 # rules let virtual machines (virt-manager / QEMU) reach the internet.
 if has ufw; then

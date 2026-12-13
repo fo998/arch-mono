@@ -130,7 +130,13 @@ hl.on("monitor.removed", function(m) arrange_displays(m and m.name) end)
 ---- AUTOSTART ----
 -------------------
 
+-- With automatic login on TTY1 (install.sh offers it), the lock screen is what
+-- asks for your password when the computer starts.
+local autologin = io.open("/etc/systemd/system/getty@tty1.service.d/arch-mono-autologin.conf", "r")
+if autologin then autologin:close() end
+
 hl.on("hyprland.start", function()
+  if autologin then hl.exec_cmd("hyprlock") end
   hl.exec_cmd("dbus-update-activation-environment --systemd --all")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   hl.exec_cmd(shell)

@@ -43,6 +43,8 @@ PanelWindow {
         Quickshell.execDetached(["sh", "-c", "sleep 0.3; " + Quickshell.shellPath("scripts/screenshot") + " region"]) } },
     { icon: Icons.video, label: Recorder.active ? "Stop recording" : "Record screen", hint: "Alt Print", run: function() {
         Quickshell.execDetached(["sh", "-c", "sleep 0.3; " + Quickshell.shellPath("scripts/screenrecord") + " region"]) } },
+    { icon: Icons.lock, label: "Lock", hint: "Super L", run: function() {
+        Quickshell.execDetached(["sh", "-c", "sleep 0.2; pidof hyprlock || hyprlock"]) } },
     { icon: Icons.sleep, label: "Suspend", hint: "", run: function() { Quickshell.execDetached(["systemctl", "suspend"]) } },
     { icon: Icons.logout, label: "Log out", hint: "", run: function() { Quickshell.execDetached(["sh", "-c", root.exitCommand]) } },
     { icon: Icons.restart, label: "Restart", hint: "", run: function() { Quickshell.execDetached(["systemctl", "reboot"]) } },
@@ -84,7 +86,7 @@ PanelWindow {
   Rectangle {
     anchors.horizontalCenter: parent.horizontalCenter
     y: Math.round(parent.height * 0.22)
-    width: 360
+    width: Math.round(360 * Theme.textScale)
     height: content.implicitHeight + Theme.padding * 2
     color: Theme.bg
     border.width: Theme.border

@@ -28,7 +28,7 @@ PanelWindow {
   ]
 
   readonly property string connected: {
-    var s = Displays.screens
+    var s = Displays.all
     if (s.length <= 1) return "Only one screen connected"
     var names = []
     for (var i = 0; i < s.length; i++) names.push(s[i].laptop ? "Laptop" : (s[i].model || s[i].name))
@@ -82,7 +82,7 @@ PanelWindow {
   Rectangle {
     anchors.horizontalCenter: parent.horizontalCenter
     y: Math.round(parent.height * 0.22)
-    width: 360
+    width: Math.round(360 * Theme.textScale)
     height: content.implicitHeight + Theme.padding * 2
     color: Theme.bg
     border.width: Theme.border

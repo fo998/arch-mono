@@ -41,8 +41,32 @@ local external_position = "auto-center-up"
 -- Example for a fixed scale: hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
-local display_file  = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/arch-mono/display"
+local state_dir     = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/arch-mono"
+local display_file  = state_dir .. "/display"
 local display_modes = { extend = true, mirror = true, external = true, laptop = true }
+
+-- Per-screen choices from the bar's display panel (resolution, scale,
+-- position, rotation), one line per screen ever set:
+-- identity <tab> mode <tab> scale <tab> position <tab> transform
+local function screen_settings()
+  local saved = {}
+  local file = io.open(state_dir .. "/monitors", "r")
+  if not file then return saved end
+  for line in file:lines() do
+    local id, mode, scale, position, transform = line:match("^([^\t]+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t([^\t]*)$")
+    if id then
+      scale, transform = tonumber(scale), tonumber(transform)
+      saved[id] = {
+        mode      = mode:match("^%d+x%d+@[%d.]+$") and mode or nil,
+        scale     = scale and scale > 0 and scale <= 10 and scale or nil,
+        position  = position:match("^%-?%d+x%-?%d+$") and position or nil,
+        transform = transform and transform % 1 == 0 and transform >= 0 and transform <= 7 and transform or nil,
+      }
+    end
+  end
+  file:close()
+  return saved
+end
 
 local function display_mode()
   local file = io.open(display_file, "r")
@@ -65,7 +89,7 @@ local function arrange_displays(gone)
   local main, others = nil, {}
   for _, m in ipairs(screens) do
     if m.name ~= gone then
-      if not main and is_laptop_screen(m.name) then main = m.name else table.insert(others, m.name) end
+      if not main and is_laptop_screen(m.name) then main = m else table.insert(others, m) end
     end
   end
   if not main then main = table.remove(others, 1) end   -- no laptop screen: the first one leads
@@ -74,11 +98,26 @@ local function arrange_displays(gone)
   local mode = display_mode()
   if #others == 0 then mode = "extend" end   -- never turn off the only screen
 
-  hl.monitor({ output = main, mode = "preferred", position = "0x0", scale = "auto",
-               disabled = mode == "external", mirror = "" })
-  for _, name in ipairs(others) do
-    hl.monitor({ output = name, mode = "preferred", position = external_position, scale = "auto",
-                 disabled = mode == "laptop", mirror = mode == "mirror" and main or "" })
+  local saved = screen_settings()
+  local function rule(m, position, disabled, mirror)
+    -- Saved by the monitor itself (make, model and serial), so a dock that
+    -- renames connectors doesn't lose them; else by the connector.
+    local id = tostring(m.description or ""):gsub("[\t\n]", " "):match("^%s*(.-)%s*$")
+    local s = (id ~= "" and saved[id]) or saved[m.name] or {}
+    hl.monitor({
+      output    = m.name,
+      mode      = s.mode or "preferred",
+      position  = s.position or position,
+      scale     = s.scale or "auto",
+      transform = s.transform or 0,
+      disabled  = disabled,
+      mirror    = mirror,
+    })
+  end
+
+  rule(main, "0x0", mode == "external", "")
+  for _, m in ipairs(others) do
+    rule(m, external_position, mode == "laptop", mode == "mirror" and main.name or "")
   end
 end
 
@@ -95,6 +134,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("dbus-update-activation-environment --systemd --all")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   hl.exec_cmd(shell)
+  hl.exec_cmd("hypridle")                    -- locks after 10 minutes and before sleep
   hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
   hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'")
 end)
@@ -238,6 +278,7 @@ hl.bind(mod .. " + ESCAPE",      hl.dsp.exec_cmd(shell .. " ipc call menu toggle
 hl.bind(mod .. " + ALT + SPACE", hl.dsp.exec_cmd(shell .. " ipc call menu toggle"))
 hl.bind(mod .. " + SHIFT + B",   hl.dsp.exec_cmd(shell .. " kill; " .. shell .. " -d"))
 hl.bind(mod .. " + P",           hl.dsp.exec_cmd(shell .. " ipc call displays toggle"))
+hl.bind(mod .. " + L",           hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
 -- Apps.
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd(terminal))

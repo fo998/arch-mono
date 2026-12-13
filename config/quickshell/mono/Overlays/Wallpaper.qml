@@ -24,17 +24,39 @@ PanelWindow {
     blockLoading: true
   }
 
-  DotHands {
-    id: hands
+  Rectangle {
+    id: canvas
     anchors.fill: parent
-    art: artFile.text()
-    gap: Theme.wallpaperGap
-    loop: Theme.wallpaperLoop
-    color: Theme.fg
+    color: Theme.bg
+
+    DotHands {
+      id: hands
+      anchors.fill: parent
+      art: artFile.text()
+      gap: Theme.wallpaperGap
+      loop: Theme.wallpaperLoop
+      color: Theme.fg
+    }
   }
 
   function begin() {
     if (Intro.decided) hands.start(Theme.wallpaperIntro && Intro.play)
+  }
+
+  // Once the hands rest, the first screen saves them for the lock screen
+  // (hyprlock.conf reads ~/.local/state/arch-mono/lock.png).
+  readonly property string lockImage: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/arch-mono/lock.png"
+  readonly property bool savesLockImage: Quickshell.screens.length > 0 && Quickshell.screens[0] === modelData
+
+  Connections {
+    target: hands
+    function onSettledChanged() { if (hands.settled && root.savesLockImage) snapshot.restart() }
+  }
+
+  Timer {
+    id: snapshot
+    interval: 400
+    onTriggered: canvas.grabToImage(function(result) { result.saveToFile(root.lockImage) })
   }
 
   Connections {
@@ -42,5 +64,8 @@ PanelWindow {
     function onDecidedChanged() { root.begin() }
   }
 
-  Component.onCompleted: begin()
+  Component.onCompleted: {
+    if (savesLockImage) Quickshell.execDetached(["mkdir", "-p", lockImage.replace(/\/[^\/]*$/, "")])
+    begin()
+  }
 }

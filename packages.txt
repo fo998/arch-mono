@@ -24,8 +24,13 @@ power-profiles-daemon
 iputils
 iproute2
 
+# Lock screen and idle (lock after 10 minutes, before suspend)
+hyprlock
+hypridle
+
 # Desktop tools
 brightnessctl
+ddcutil
 playerctl
 libnotify
 grim

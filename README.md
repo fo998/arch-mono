@@ -66,7 +66,8 @@ El instalador:
 4. instala las apps de `apps.txt` (repos oficiales) y de `apps-aur.txt` (AUR, con `yay`, que
    instala solo la primera vez). Si una app falla, sigue con las demás y te dice cuál faltó;
 5. activa NetworkManager, Bluetooth y power-profiles-daemon (si `iwd`, `systemd-networkd`
-   o `dhcpcd` también están activos, te pregunta si desactivarlos), enciende el firewall
+   o `dhcpcd` también están activos, te pregunta si desactivarlos), pone el DNS de Cloudflare
+   con Google de respaldo, enciende el firewall
    (`ufw`: bloquea lo que entra y deja salir todo) y hace que el llavero se desbloquee al
    iniciar sesión, para que las apps recuerden tus cuentas;
 6. guarda una copia de la config que reemplaza en `~/.config/arch-mono-backup-<fecha>`;
@@ -166,6 +167,11 @@ la derecha eligen qué pantalla ajustar.
 
 - Los menús de red usan NetworkManager (`nmcli`); si usas otro gestor de red, el menú no tendrá datos.
 - La bandeja del sistema se despliega al pasar el ratón por la flecha `‹`.
+- **DNS**: todas las redes usan Cloudflare (`1.1.1.1`) y, si no responde, Google (`8.8.8.8`), en
+  lugar del DNS del router. Se cambian en `etc/NetworkManager/conf.d/arch-mono-dns.conf` (el
+  instalador lo copia a `/etc`). Si la página de inicio de sesión del WiFi de un hotel o aeropuerto
+  no carga, borra `/etc/NetworkManager/conf.d/arch-mono-dns.conf`, ejecuta
+  `sudo systemctl reload NetworkManager` y vuelve a ponerlo después con `bash install.sh`.
 - **Firewall** (`ufw`): bloquea las conexiones que llegan de afuera y deja salir todo. Ya deja
   pasar la red de las máquinas virtuales (`virbr0`). Si una app necesita recibir conexiones
   (por ejemplo Steam Remote Play o LocalSend), ábrele su puerto con `sudo ufw allow <puerto>`;

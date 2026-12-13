@@ -230,6 +230,12 @@ hl.config({
   cursor = {
     hide_on_key_press = true,
   },
+
+  -- Games (Steam / Proton) and other X11 apps see each screen's real resolution.
+  -- Without this, a 1440p screen scaled 2x looks like 1280x720 to them.
+  xwayland = {
+    force_zero_scaling = true,
+  },
 })
 
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 },   { 0.32, 1 } } })

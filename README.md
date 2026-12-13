@@ -6,17 +6,26 @@ escritorio usa solo paquetes oficiales de Arch y mis apps se instalan desde list
 puedo editar.
 
 - **Barra** (Quickshell): logo de Arch · workspaces 1–5 · reloj con calendario · bandeja ·
-  Bluetooth · red · audio · batería.
+  Bluetooth · red · audio · pantalla · batería.
 - **Menús** al hacer clic, con el mismo diseño que los de Omarchy:
   - **Red**: ethernet/Wi-Fi, ping, pérdida, velocidad, IP, puerta de enlace, redes conocidas
     y otras, conectar con contraseña y olvidar una red.
   - **Batería**: porcentaje, capacidad, ciclos, tiempo restante y perfil de energía.
   - **Bluetooth**: encender/apagar, dispositivos emparejados, buscar y emparejar nuevos.
   - **Audio**: volumen de salida/entrada, elegir dispositivo, volumen por app.
+  - **Pantalla** (icono de monitor): brillo (también de monitores externos por DDC/CI), tamaño
+    del texto, escala, resolución y frecuencia de cada pantalla; con un monitor conectado,
+    *Mirror* / *Extend* y un mapa para **ordenar las pantallas arrastrándolas** (o con
+    Ctrl + flechas) y girarlas (R o clic derecho). Los cambios se aplican al momento y se
+    recuerdan por monitor.
 - **Lanzador de apps** (Super + Espacio) y **menú de Arch** (clic en el logo o Super + Esc).
 - **Notificaciones** y **OSD** de volumen, micrófono y brillo.
-- **Pantallas** (Super + P o *Displays* en el menú de Arch): extender con el monitor encima de
-  la laptop, duplicar, solo el monitor o solo la laptop. La elección se recuerda.
+- **Pantallas** (Super + P, *Displays* en el menú de Arch o clic derecho en el icono de
+  pantalla): extender con el monitor encima de la laptop, duplicar, solo el monitor o solo la
+  laptop. La elección se recuerda.
+- **Pantalla de bloqueo** (hyprlock): Super + L o *Lock* en el menú de Arch. Se bloquea sola a
+  los 10 minutos sin uso (al minuto 9 baja el brillo de la laptop, al 11 apaga las pantallas) y
+  antes de suspender. Muestra el reloj, la fecha y las manos del wallpaper atenuadas.
 - **Grabación de pantalla** integrada (Alt + Impr Pant): mientras graba, la barra muestra ● y
   el tiempo; un clic ahí la detiene.
 - **Mis apps** instaladas por el script: Warp (terminal, en monocromo), Zen Browser, Chromium, Nautilus,
@@ -59,7 +68,8 @@ El instalador:
    o `dhcpcd` también están activos, te pregunta si desactivarlos), y hace que el llavero se
    desbloquee al iniciar sesión, para que las apps recuerden tus cuentas;
 6. guarda una copia de la config que reemplaza en `~/.config/arch-mono-backup-<fecha>`;
-7. copia `hypr`, `quickshell/mono`, `foot`, GTK y Warp (con su tema monocromo) a `~/.config`;
+7. copia `hypr` (Hyprland, hyprlock e hypridle), `quickshell/mono`, `foot`, GTK y Warp (con su
+   tema monocromo) a `~/.config`;
 8. deja Zen como navegador y Nautilus como gestor de archivos por defecto, y crea las web apps
    de `webapps.txt`;
 9. configura el teclado en Hyprland: por defecto **US International con teclas muertas** (`us` + `intl`: `'` + `e` = é, `~` + `n` = ñ); puedes elegir otro al instalar o con `KB_LAYOUT=latam KB_VARIANT= bash install.sh`;
@@ -92,9 +102,10 @@ al abrirse. Si quitas Warp de `apps-aur.txt`, el instalador deja foot como termi
 | Atajo | Acción |
 |---|---|
 | Super + Espacio | Lanzador de apps |
-| Super + Esc / Super + Alt + Espacio | Menú de Arch (apps, terminal, actualizar, captura, suspender, salir, reiniciar, apagar) |
+| Super + Esc / Super + Alt + Espacio | Menú de Arch (apps, terminal, pantallas, actualizar, captura, grabar, bloquear, suspender, salir, reiniciar, apagar) |
 | Super + Enter | Terminal (Warp) |
 | Super + P | Pantallas: extender, duplicar, solo monitor, solo laptop |
+| Super + L | Bloquear la pantalla |
 | Super + W | Cerrar ventana |
 | Super + F / T / J | Pantalla completa / flotante / cambiar división |
 | Super + flechas · + Shift | Mover foco · intercambiar ventanas |
@@ -106,8 +117,14 @@ al abrirse. Si quitas Warp de `apps-aur.txt`, el instalador deja foot como termi
 | Super + Shift + B | Reiniciar la barra |
 
 En la barra: **clic derecho** en el logo abre la terminal, en el audio silencia, en el Bluetooth
-lo enciende o apaga, y en la batería muestra el porcentaje. La rueda del ratón sobre el audio
-cambia el volumen y sobre los workspaces cambia de workspace.
+lo enciende o apaga, en la pantalla abre el menú rápido de Super + P, y en la batería muestra el
+porcentaje. La rueda del ratón sobre el audio cambia el volumen, sobre la pantalla el brillo y
+sobre los workspaces cambia de workspace.
+
+En el panel de pantalla: **arrastra** una pantalla en el mapa para ponerla a otro lado (se
+pega al borde y se alinea al inicio, centro o final de la otra), **Ctrl + flechas** la pone a
+ese lado de las demás, **R** (o clic derecho en el mapa) la gira 90°, y los iconos de arriba a
+la derecha eligen qué pantalla ajustar.
 
 ## Personalizar
 
@@ -123,10 +140,20 @@ cambia el volumen y sobre los workspaces cambia de workspace.
     quieto (gasta un poco menos de batería).
 - **Warp**: tema en `~/.local/share/warp-terminal/themes/mono.yaml` y ajustes en
   `~/.config/warp-terminal/settings.toml` (fuente, tamaño, Wayland).
-- **Pantallas**: al conectar un monitor se extiende, centrado encima de la laptop. Para ponerlo
-  debajo o a un lado, cambia `external_position` al inicio de `hyprland.lua`
-  (`auto-center-down`, `auto-left` o `auto-right`). Con una sola pantalla conectada, esa pantalla
-  nunca se apaga, aunque hayas elegido *External only*.
+- **Pantallas**: un monitor nuevo se pone centrado encima de la laptop; después lo puedes mover
+  desde el panel de pantalla. Lo que eliges ahí (posición, escala, resolución, frecuencia y giro)
+  se guarda por monitor en `~/.local/state/arch-mono/monitors`, así que al volver a conectarlo
+  queda igual; borra su línea para volver a lo automático. La posición inicial se cambia con
+  `external_position` al inicio de `hyprland.lua` (`auto-center-down`, `auto-left` o
+  `auto-right`). Con una sola pantalla conectada, esa pantalla nunca se apaga, aunque hayas
+  elegido *External only*.
+- **Tamaño del texto**: el control del panel de pantalla (10–16 px, por defecto 12) cambia a la
+  vez la barra y los menús, las apps GTK y las terminales (Warp y foot).
+- **Brillo de monitores externos**: usa DDC/CI (`ddcutil`). Si tu monitor no aparece con brillo
+  en el panel, activa *DDC/CI* en el menú del propio monitor.
+- **Bloqueo**: el aspecto está en `~/.config/hypr/hyprlock.conf` (ahí también se activa el lector
+  de huellas) y los tiempos en `~/.config/hypr/hypridle.conf` (también puedes hacer que suspenda
+  a los 30 minutos).
 - **Hyprland** (atajos, gaps, monitores, teclado): `~/.config/hypr/hyprland.lua`.
   Hyprland recarga el archivo solo al guardar.
 - **Barra**: los widgets están en `~/.config/quickshell/mono/Bar/`. Quickshell recarga al guardar.
@@ -135,11 +162,11 @@ cambia el volumen y sobre los workspaces cambia de workspace.
 
 - Los menús de red usan NetworkManager (`nmcli`); si usas otro gestor de red, el menú no tendrá datos.
 - La bandeja del sistema se despliega al pasar el ratón por la flecha `‹`.
-- No incluye pantalla de bloqueo (Hyprland trae `hyprlock` si la quieres añadir).
 - En una máquina virtual de QEMU con Omarchy como anfitrión, el firewall `ufw` de Omarchy deja
   a la VM sin red. Se arregla en el anfitrión con `sudo ufw allow in on virbr0`,
   `sudo ufw route allow in on virbr0` y `sudo ufw route allow out on virbr0`.
 - La detección de NVIDIA sigue la lógica de Omarchy (por el ID del dispositivo PCI).
-- Partes del diseño se basan en Omarchy (licencia MIT, © David Heinemeier Hansson). La animación
-  del wallpaper está inspirada en la de su tema *vantablack*, pero es una recreación propia en QML
-  (no usa sus videos).
+- Partes del diseño se basan en Omarchy (licencia MIT, © David Heinemeier Hansson); la lógica del
+  panel de pantalla y la del brillo por DDC/CI están adaptadas de su código (detalles y licencia en
+  [THIRD-PARTY.md](THIRD-PARTY.md)). La animación del wallpaper está inspirada en la de su tema
+  *vantablack*, pero es una recreación propia en QML (no usa sus videos).

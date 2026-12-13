@@ -160,6 +160,19 @@ for svc in iwd.service systemd-networkd.service dhcpcd.service; do
   fi
 done
 
+# Firewall: block connections from outside, let everything out. The virbr0
+# rules let virtual machines (virt-manager / QEMU) reach the internet.
+if has ufw; then
+  say "Turning on the firewall (ufw)"
+  sudo ufw default deny incoming >/dev/null
+  sudo ufw default allow outgoing >/dev/null
+  sudo ufw allow in on virbr0 >/dev/null
+  sudo ufw route allow in on virbr0 >/dev/null
+  sudo ufw route allow out on virbr0 >/dev/null
+  sudo ufw --force enable >/dev/null
+  sudo systemctl enable ufw.service
+fi
+
 # Unlock the keyring at login, so apps (Claude, Bitwarden, Discord...) remember
 # their sign-in without asking for a keyring password.
 if has gnome-keyring && ! grep -q pam_gnome_keyring /etc/pam.d/login; then

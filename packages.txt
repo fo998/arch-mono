@@ -24,6 +24,9 @@ power-profiles-daemon
 iputils
 iproute2
 
+# Firewall: nothing gets in unless you allow it; everything can go out
+ufw
+
 # Lock screen and idle (lock after 10 minutes, before suspend)
 hyprlock
 hypridle

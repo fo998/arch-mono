@@ -80,8 +80,8 @@ Scope {
     anchors.bottom: true
     margins.bottom: 70
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: 300
-    implicitHeight: 52
+    implicitWidth: Math.round(300 * Theme.textScale)
+    implicitHeight: Math.round(52 * Theme.textScale)
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "mono-osd"

@@ -29,7 +29,7 @@ Scope {
     margins { top: Theme.gap; right: Theme.gap }
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
-    implicitWidth: 380
+    implicitWidth: Math.round(380 * Theme.textScale)
     implicitHeight: Math.max(1, stack.implicitHeight)
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay

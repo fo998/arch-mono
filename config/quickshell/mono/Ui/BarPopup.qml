@@ -11,6 +11,8 @@ PopupWindow {
   required property string key
   property int contentWidth: 380
   default property alias content: body.data
+  // Keys other than Escape, for popups with their own shortcuts.
+  signal keyPressed(var event)
 
   readonly property bool open: UiState.popup === key
   property bool shown: false
@@ -55,7 +57,7 @@ PopupWindow {
 
   Rectangle {
     id: frame
-    width: root.contentWidth
+    width: Math.round(root.contentWidth * Theme.textScale)
     height: body.implicitHeight + Theme.padding * 2
     color: Theme.bg
     border.width: Theme.border
@@ -63,6 +65,7 @@ PopupWindow {
     opacity: 0
     focus: true
     Keys.onEscapePressed: UiState.popup = ""
+    Keys.onPressed: function(event) { root.keyPressed(event) }
 
     Column {
       id: body

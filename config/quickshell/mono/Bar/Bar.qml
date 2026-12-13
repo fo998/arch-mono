@@ -42,6 +42,7 @@ PanelWindow {
     BluetoothButton { bar: barWindow }
     NetworkButton { bar: barWindow }
     AudioButton { bar: barWindow }
+    DisplayButton { bar: barWindow }
     BatteryButton { bar: barWindow }
   }
 }

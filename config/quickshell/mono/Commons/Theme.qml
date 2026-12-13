@@ -1,9 +1,27 @@
 pragma Singleton
 import QtQuick
+import Quickshell
+import Quickshell.Io
 
 // Monochrome palette (same values as Omarchy's "vantablack" theme) and the
 // shared sizes every widget uses. Change a value here and the whole shell follows.
-QtObject {
+Singleton {
+  // ---- text size: the display panel's TEXT SIZE slider writes it (scripts/textsize)
+  // to ~/.local/state/arch-mono/text-size; every size below follows it live.
+  property int textSize: 12
+  readonly property real textScale: textSize / 12
+
+  FileView {
+    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/arch-mono/text-size"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      var n = parseInt(text())
+      if (n >= 10 && n <= 16) textSize = n
+    }
+  }
+
   // ---- colors
   readonly property color bg: "#000000"
   readonly property color fg: "#ffffff"
@@ -18,23 +36,23 @@ QtObject {
 
   // ---- type
   readonly property string font: "JetBrainsMono Nerd Font"
-  readonly property int caption: 10
-  readonly property int small: 11
-  readonly property int body: 12
-  readonly property int subtitle: 13
-  readonly property int title: 14
-  readonly property int icon: 14
-  readonly property int iconLarge: 18
-  readonly property int display: 24
+  readonly property int caption: textSize - 2
+  readonly property int small: textSize - 1
+  readonly property int body: textSize
+  readonly property int subtitle: textSize + 1
+  readonly property int title: textSize + 2
+  readonly property int icon: textSize + 2
+  readonly property int iconLarge: textSize + 6
+  readonly property int display: textSize * 2
 
   // ---- layout
-  readonly property int barHeight: 26
+  readonly property int barHeight: Math.round(26 * textScale)
   readonly property int gap: 5               // popup distance from the bar / screen edge
   readonly property int border: 2            // popup and overlay frame
   readonly property int padding: 18          // inside a popup
   readonly property int sectionGap: 14
-  readonly property int rowHeight: 34
-  readonly property int controlHeight: 28
+  readonly property int rowHeight: Math.round(34 * textScale)
+  readonly property int controlHeight: Math.round(28 * textScale)
   readonly property int anim: 120
 
   // ---- programs

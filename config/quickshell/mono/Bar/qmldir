@@ -7,6 +7,8 @@ BatteryButton 1.0 BatteryButton.qml
 BluetoothButton 1.0 BluetoothButton.qml
 BluetoothPanel 1.0 BluetoothPanel.qml
 CalendarPanel 1.0 CalendarPanel.qml
+DisplayButton 1.0 DisplayButton.qml
+DisplayPanel 1.0 DisplayPanel.qml
 Clock 1.0 Clock.qml
 NetworkButton 1.0 NetworkButton.qml
 NetworkPanel 1.0 NetworkPanel.qml

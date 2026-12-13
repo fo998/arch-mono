@@ -143,6 +143,13 @@ if (( nvidia )) && { has nvidia-utils || has nvidia-580xx-utils; }; then
   sudo mkinitcpio -P
 fi
 
+# External monitor brightness from the display panel goes over DDC/CI (ddcutil).
+if has ddcutil && [[ ! -e /etc/modules-load.d/i2c-dev.conf ]]; then
+  note "Loading i2c-dev for monitor brightness (DDC/CI)"
+  echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf >/dev/null
+  sudo modprobe i2c-dev || true
+fi
+
 # ------------------------------------------------------------------ services
 say "Enabling NetworkManager, Bluetooth and power profiles"
 sudo systemctl enable --now NetworkManager.service bluetooth.service power-profiles-daemon.service
@@ -180,6 +187,8 @@ if [[ $saved == 1 ]]; then note "→ $backup"; else note "nothing to back up"; f
 say "Copying config"
 mkdir -p "$config/hypr" "$config/quickshell" "$config/foot" "$config/gtk-3.0" "$config/gtk-4.0"
 cp -f  "$here/config/hypr/hyprland.lua" "$config/hypr/hyprland.lua"
+cp -f  "$here/config/hypr/hyprlock.conf" "$config/hypr/hyprlock.conf"
+cp -f  "$here/config/hypr/hypridle.conf" "$config/hypr/hypridle.conf"
 rm -rf "$config/quickshell/mono"
 cp -a  "$here/config/quickshell/mono" "$config/quickshell/mono"
 chmod +x "$config/quickshell/mono/scripts/"*
@@ -195,6 +204,9 @@ cp -f  "$here/config/foot/foot.ini" "$config/foot/foot.ini"
 cp -f  "$here/config/gtk-3.0/settings.ini" "$config/gtk-3.0/settings.ini"
 cp -f  "$here/config/gtk-4.0/settings.ini" "$config/gtk-4.0/settings.ini"
 xdg-user-dirs-update || true
+# Display panel choices, the lock screen picture and the text size live here.
+state="${XDG_STATE_HOME:-$HOME/.local/state}/arch-mono"
+mkdir -p "$state"
 
 # Terminal: Warp with the monochrome theme, or foot if Warp isn't installed.
 if command -v warp-terminal >/dev/null; then
@@ -208,6 +220,11 @@ fi
 sed -i "s/^local terminal = \"[^\"]*\"/local terminal = \"$term\"/" "$config/hypr/hyprland.lua"
 sed -i "s/property string terminal: \"[^\"]*\"/property string terminal: \"$term\"/" "$config/quickshell/mono/Commons/Theme.qml"
 note "terminal: $term"
+
+# Keep a text size chosen earlier in the display panel (the copies above reset it).
+if [[ -r $state/text-size ]]; then
+  "$config/quickshell/mono/scripts/textsize" "$(head -c 3 "$state/text-size")" || true
+fi
 
 # NVIDIA settings for Hyprland (see the top of hyprland.lua).
 sed -i "s/^local nvidia = \"[^\"]*\"/local nvidia = \"$nvidia_mode\"/" "$config/hypr/hyprland.lua"
@@ -303,4 +320,4 @@ if (( ${#failed[@]} )); then
 fi
 (( nvidia )) && note "Restart the computer to load the NVIDIA driver."
 note "Log out and back in on TTY1 (or run start-hyprland)."
-note "Super+Space apps · Super+Enter terminal · Super+Esc Arch menu · Super+W close"
+note "Super+Space apps · Super+Enter terminal · Super+Esc Arch menu · Super+L lock · Super+W close"

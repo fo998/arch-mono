@@ -33,6 +33,7 @@ PanelWindow {
   readonly property var items: [
     { icon: Icons.apps, label: "Apps", hint: "Super Space", run: function() { UiState.launcher = true } },
     { icon: Icons.terminal, label: "Terminal", hint: "Super Enter", run: function() { Quickshell.execDetached([Theme.terminal]) } },
+    { icon: Icons.monitors, label: "Displays", hint: "Super P", run: function() { UiState.displays = true } },
     { icon: Icons.update, label: "Update system", hint: "", run: function() {
         // yay also updates the AUR apps (Warp, Zen, Claude...).
         Quickshell.execDetached([Theme.terminalRun, "-T", "Update", "-e", "sh", "-c",
@@ -67,6 +68,7 @@ PanelWindow {
       if (UiState.menu) {
         UiState.popup = ""
         UiState.launcher = false
+        UiState.displays = false
         root.current = 0
         root.screen = root.focusedScreen()
         root.visible = true

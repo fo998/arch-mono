@@ -15,6 +15,8 @@ puedo editar.
   - **Audio**: volumen de salida/entrada, elegir dispositivo, volumen por app.
 - **Lanzador de apps** (Super + Espacio) y **menú de Arch** (clic en el logo o Super + Esc).
 - **Notificaciones** y **OSD** de volumen, micrófono y brillo.
+- **Pantallas** (Super + P o *Displays* en el menú de Arch): extender con el monitor encima de
+  la laptop, duplicar, solo el monitor o solo la laptop. La elección se recuerda.
 - **Grabación de pantalla** integrada (Alt + Impr Pant): mientras graba, la barra muestra ● y
   el tiempo; un clic ahí la detiene.
 - **Mis apps** instaladas por el script: Warp (terminal, en monocromo), Zen Browser, Nautilus,
@@ -92,6 +94,7 @@ al abrirse. Si quitas Warp de `apps-aur.txt`, el instalador deja foot como termi
 | Super + Espacio | Lanzador de apps |
 | Super + Esc / Super + Alt + Espacio | Menú de Arch (apps, terminal, actualizar, captura, suspender, salir, reiniciar, apagar) |
 | Super + Enter | Terminal (Warp) |
+| Super + P | Pantallas: extender, duplicar, solo monitor, solo laptop |
 | Super + W | Cerrar ventana |
 | Super + F / T / J | Pantalla completa / flotante / cambiar división |
 | Super + flechas · + Shift | Mover foco · intercambiar ventanas |
@@ -120,6 +123,10 @@ cambia el volumen y sobre los workspaces cambia de workspace.
     quieto (gasta un poco menos de batería).
 - **Warp**: tema en `~/.local/share/warp-terminal/themes/mono.yaml` y ajustes en
   `~/.config/warp-terminal/settings.toml` (fuente, tamaño, Wayland).
+- **Pantallas**: al conectar un monitor se extiende, centrado encima de la laptop. Para ponerlo
+  debajo o a un lado, cambia `external_position` al inicio de `hyprland.lua`
+  (`auto-center-down`, `auto-left` o `auto-right`). Con una sola pantalla conectada, esa pantalla
+  nunca se apaga, aunque hayas elegido *External only*.
 - **Hyprland** (atajos, gaps, monitores, teclado): `~/.config/hypr/hyprland.lua`.
   Hyprland recarga el archivo solo al guardar.
 - **Barra**: los widgets están en `~/.config/quickshell/mono/Bar/`. Quickshell recarga al guardar.

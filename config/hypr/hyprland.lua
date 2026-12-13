@@ -23,14 +23,68 @@ local nvidia = ""
 ---- MONITORS ----
 ------------------
 
--- Every screen at its preferred mode. List outputs with: hyprctl monitors all
+-- How the laptop screen and an external monitor work together. Pick it from
+-- the Arch menu (Displays) or with Super + P; the choice is kept in
+-- ~/.local/state/arch-mono/display and comes back when the monitor does.
+--   extend    both screens, the external monitor above the laptop
+--   mirror    the external monitor shows the laptop screen
+--   external  only the external monitor (laptop screen off)
+--   laptop    only the laptop screen (external monitor off)
+-- With a single screen connected it always stays on, whatever the choice.
+
+-- Where the external monitor goes in "extend": "auto-center-up" (above the
+-- laptop), "auto-center-down" (below), "auto-left" or "auto-right".
+local external_position = "auto-center-up"
+
+-- Any screen without a rule below: its preferred mode, placed automatically.
+-- List screens with: hyprctl monitors all
 -- Example for a fixed scale: hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })
-hl.monitor({
-  output   = "",
-  mode     = "preferred",
-  position = "auto",
-  scale    = "auto",
-})
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+local display_file  = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/arch-mono/display"
+local display_modes = { extend = true, mirror = true, external = true, laptop = true }
+
+local function display_mode()
+  local file = io.open(display_file, "r")
+  if not file then return "extend" end
+  local mode = file:read("l")
+  file:close()
+  return display_modes[mode] and mode or "extend"
+end
+
+local function is_laptop_screen(name)
+  return name:match("^eDP%-") or name:match("^LVDS%-") or name:match("^DSI%-")
+end
+
+-- Apply the chosen layout to the screens connected now. `gone` is a screen
+-- that is being unplugged, so it doesn't count.
+local function arrange_displays(gone)
+  local ok, screens = pcall(hl.get_monitors, { all = true })   -- disabled ones too
+  if not ok or type(screens) ~= "table" then screens = hl.get_monitors() end
+
+  local main, others = nil, {}
+  for _, m in ipairs(screens) do
+    if m.name ~= gone then
+      if not main and is_laptop_screen(m.name) then main = m.name else table.insert(others, m.name) end
+    end
+  end
+  if not main then main = table.remove(others, 1) end   -- no laptop screen: the first one leads
+  if not main then return end
+
+  local mode = display_mode()
+  if #others == 0 then mode = "extend" end   -- never turn off the only screen
+
+  hl.monitor({ output = main, mode = "preferred", position = "0x0", scale = "auto",
+               disabled = mode == "external", mirror = "" })
+  for _, name in ipairs(others) do
+    hl.monitor({ output = name, mode = "preferred", position = external_position, scale = "auto",
+                 disabled = mode == "laptop", mirror = mode == "mirror" and main or "" })
+  end
+end
+
+arrange_displays()
+hl.on("monitor.added", function() arrange_displays() end)
+hl.on("monitor.removed", function(m) arrange_displays(m and m.name) end)
 
 
 -------------------
@@ -183,6 +237,7 @@ hl.bind(mod .. " + SPACE",       hl.dsp.exec_cmd(shell .. " ipc call launcher to
 hl.bind(mod .. " + ESCAPE",      hl.dsp.exec_cmd(shell .. " ipc call menu toggle"))
 hl.bind(mod .. " + ALT + SPACE", hl.dsp.exec_cmd(shell .. " ipc call menu toggle"))
 hl.bind(mod .. " + SHIFT + B",   hl.dsp.exec_cmd(shell .. " kill; " .. shell .. " -d"))
+hl.bind(mod .. " + P",           hl.dsp.exec_cmd(shell .. " ipc call displays toggle"))
 
 -- Apps.
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd(terminal))

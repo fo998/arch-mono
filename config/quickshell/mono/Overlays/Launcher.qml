@@ -33,6 +33,7 @@ PanelWindow {
       if (UiState.launcher) {
         UiState.popup = ""
         UiState.menu = false
+        UiState.displays = false
         root.query = ""
         root.current = 0
         root.screen = root.focusedScreen()

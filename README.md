@@ -19,7 +19,7 @@ puedo editar.
   la laptop, duplicar, solo el monitor o solo la laptop. La elección se recuerda.
 - **Grabación de pantalla** integrada (Alt + Impr Pant): mientras graba, la barra muestra ● y
   el tiempo; un clic ahí la detiene.
-- **Mis apps** instaladas por el script: Warp (terminal, en monocromo), Zen Browser, Nautilus,
+- **Mis apps** instaladas por el script: Warp (terminal, en monocromo), Zen Browser, Chromium, Nautilus,
   Steam, Discord, Obsidian, Bitwarden, ONLYOFFICE, Claude, Konvert, Vim y WhatsApp como web app.
 - **Drivers de gráficos** según el equipo: Intel, AMD o NVIDIA (también laptops híbridas).
 - **Wallpaper animado**: *La creación de Adán* en puntos, con las manos casi tocándose como en el

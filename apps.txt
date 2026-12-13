@@ -11,7 +11,7 @@ discord
 obsidian                 # notes
 bitwarden                # passwords
 vim
-chromium                 # only used to open the web apps in webapps.txt
+chromium                 # browser; it also opens the web apps in webapps.txt
 
 # Konvert helpers: PDF pages and compression
 poppler

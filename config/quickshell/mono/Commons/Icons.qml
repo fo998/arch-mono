@@ -51,6 +51,7 @@ QtObject {
   readonly property string check: g(0xF012C)
   readonly property string headphones: g(0xF02CB)
   readonly property string brightness: g(0xF00E0)
+  readonly property string rotate: g(0xF0467)
 
   function battery(p, charging) {  // p: 0..1
     var level = Math.max(0, Math.min(10, Math.round(p * 10)))

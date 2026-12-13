@@ -70,13 +70,13 @@ BarPopup {
       locale: Qt.locale()
       delegate: Item {
         required property var model
-        implicitWidth: 36
-        implicitHeight: 28
+        implicitWidth: Math.round(36 * Theme.textScale)
+        implicitHeight: Math.round(28 * Theme.textScale)
 
         Rectangle {
           anchors.centerIn: parent
-          width: 28
-          height: 24
+          width: Math.round(28 * Theme.textScale)
+          height: Math.round(24 * Theme.textScale)
           color: Theme.fg
           visible: model.today
         }

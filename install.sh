@@ -326,6 +326,24 @@ else
   note "Start it yourself with: start-hyprland"
 fi
 
+# Skip the text login: TTY1 logs in by itself and Hyprland opens on the lock
+# screen, which asks for the password (and unlocks the keyring).
+dropin=/etc/systemd/system/getty@tty1.service.d/arch-mono-autologin.conf
+me="$(id -un)"
+if grep -qxF "$line" "$profile" 2>/dev/null; then
+  if [[ -f $dropin ]]; then
+    note "The computer starts on the lock screen."
+  elif [[ $me =~ ^[a-z_][a-z0-9_-]*$ ]] && ask "Start on the lock screen instead of the text login?"; then
+    sudo mkdir -p "$(dirname "$dropin")"
+    sudo tee "$dropin" >/dev/null <<EOF
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty -o '-p -f -- \\\\u' --noclear --autologin $me %I \$TERM
+EOF
+    note "Next time the computer starts, it opens on the lock screen."
+  fi
+fi
+
 say "Done"
 if (( ${#failed[@]} )); then
   warn "These packages couldn't be installed: ${failed[*]}"

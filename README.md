@@ -25,7 +25,8 @@ puedo editar.
   laptop. La elección se recuerda.
 - **Pantalla de bloqueo** (hyprlock): Super + L o *Lock* en el menú de Arch. Se bloquea sola a
   los 10 minutos sin uso (al minuto 9 baja el brillo de la laptop, al 11 apaga las pantallas) y
-  antes de suspender. Muestra el reloj, la fecha y las manos del wallpaper atenuadas.
+  antes de suspender. Muestra el reloj, la fecha y las manos del wallpaper atenuadas. Si lo
+  eliges al instalar, también es lo primero que ves al encender, en lugar del login de texto.
 - **Grabación de pantalla** integrada (Alt + Impr Pant): mientras graba, la barra muestra ● y
   el tiempo; un clic ahí la detiene.
 - **Mis apps** instaladas por el script: Warp (terminal, en monocromo), Zen Browser, Chromium, Nautilus,
@@ -74,7 +75,9 @@ El instalador:
 8. deja Zen como navegador y Nautilus como gestor de archivos por defecto, y crea las web apps
    de `webapps.txt`;
 9. configura el teclado en Hyprland: por defecto **US International con teclas muertas** (`us` + `intl`: `'` + `e` = é, `~` + `n` = ñ); puedes elegir otro al instalar o con `KB_LAYOUT=latam KB_VARIANT= bash install.sh`;
-10. opcionalmente arranca Hyprland solo al entrar en la TTY1.
+10. opcionalmente arranca Hyprland solo al entrar en la TTY1 y, si quieres, se salta el login de
+    texto: la computadora entra sola y abre la pantalla de bloqueo, que pide tu contraseña (y
+    desbloquea el llavero).
 
 Después, cierra sesión y entra en la TTY1, o ejecuta `start-hyprland` (si se instaló el driver
 de NVIDIA, reinicia primero). Las apps de AUR se compilan o descargan en tu equipo, así que la
@@ -170,6 +173,11 @@ la derecha eligen qué pantalla ajustar.
 - En una máquina virtual de QEMU con Omarchy como anfitrión, el firewall `ufw` de Omarchy deja
   a la VM sin red. Se arregla en el anfitrión con `sudo ufw allow in on virbr0`,
   `sudo ufw route allow in on virbr0` y `sudo ufw route allow out on virbr0`.
+- **Arrancar en la pantalla de bloqueo**: el instalador crea
+  `/etc/systemd/system/getty@tty1.service.d/arch-mono-autologin.conf` para entrar sola en la TTY1;
+  Hyprland abre hyprlock antes que nada. Para volver al login de texto, borra ese archivo
+  (`sudo rm` y reinicia). Si algún día Hyprland no abre, Ctrl + Alt + F2 te da otra consola para
+  arreglarlo.
 - La detección de NVIDIA sigue la lógica de Omarchy (por el ID del dispositivo PCI).
 - Partes del diseño se basan en Omarchy (licencia MIT, © David Heinemeier Hansson); la lógica del
   panel de pantalla y la del brillo por DDC/CI están adaptadas de su código (detalles y licencia en
